@@ -1,9 +1,7 @@
 :root {
   --gold: #e8c470;
-  --gold-dim: rgb(201 162 90 / 0.45);
   --beige: #efe2c8;
-  --beige-dim: rgb(239 226 200 / 0.7);
-  --font-body: 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-body: 'Kanit', 'Noto Sans Lao', system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -23,24 +21,3 @@ body {
 
 button { font: inherit; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
-.btn {
-  min-height: 48px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  font-weight: 400;
-  cursor: pointer;
-  transition: transform 0.1s, filter 0.2s;
-}
-.btn:active { transform: scale(0.97); }
-.btn--gold {
-  border: 1px solid #f3d58a;
-  background: linear-gradient(180deg, #e8c470, #a8772b);
-  color: #231509;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
-}
-.btn--ghost {
-  border: 1px solid var(--gold-dim);
-  background: rgb(255 255 255 / 0.04);
-  color: var(--beige);
-}

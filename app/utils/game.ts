@@ -31,10 +31,3 @@ export function revealRound(state: GameState): GameState {
 export function finishRound(state: GameState): GameState {
   return state.phase === 'reveal' ? { ...state, phase: 'done' } : state
 }
-
-// ไม้ละ 2 หลัก: เลข 2 ตัว = เลขบนไม้, 3/4 ตัว = ต่อเลขจากไม้ติดกัน
-export function stickNumbers(sticks: readonly string[]): string[] {
-  const [a, b, c] = sticks
-  if (!a || !b || !c) return []
-  return [...new Set([a, b, c, a + b[0], b + c[0], c + a[0], a + b, b + c, c + a])]
-}

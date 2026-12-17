@@ -6,10 +6,8 @@ import tubeFrontUrl from '~/assets/img/tube-front.webp?inline'
 import stickUrl from '~/assets/img/stick.webp?inline'
 import titleUrl from '~/assets/img/title.webp?inline'
 
-const emit = defineEmits<{ confirm: [] }>()
 const { phase, sticks, begin, draw, reveal, finish } = useGame()
 const sound = useSound()
-const { embedded } = useEmbed() // ไม่ได้ฝังในเว็บหวย = ไม่มีโพยให้เพิ่มเลข
 
 const bgStyle = { backgroundImage: `url(${bgUrl})` }
 
@@ -20,8 +18,6 @@ const flash = ref(false)
 const burst = ref(false)
 const energy = ref(0) // 0..100
 const tilt = ref(0) // องศา
-const toast = ref('')
-const added = ref(false) // เพิ่มเลขของรอบนี้เข้าโพยแล้ว
 let timers: number[] = []
 let raf = 0
 let rollTimer = 0
@@ -104,19 +100,11 @@ function vibrate(p: number | number[]) {
 
 // ---------- ปุ่มหลัก ----------
 async function onMainButton() {
-  if (phase.value === 'ready') {
-    sound.tap() // ต้องอยู่ก่อน await ไม่งั้น iOS ไม่ยอมเปิดเสียง
-    await enableMotion() // iOS ต้องขออนุญาตจากการกดปุ่ม
-    energy.value = 0
-    shakeSec = 0
-    begin()
-  } else if (phase.value === 'done') {
-    emit('confirm')
-    sound.coin()
-    added.value = true
-    toast.value = 'เพิ่มเลขเข้าโพยแล้ว'
-    later(1800, () => (toast.value = ''))
-  }
+  sound.tap() // ต้องอยู่ก่อน await ไม่งั้น iOS ไม่ยอมเปิดเสียง
+  await enableMotion() // iOS ต้องขออนุญาตจากการกดปุ่ม
+  energy.value = 0
+  shakeSec = 0
+  begin()
 }
 
 // ---------- รับแรงเขย่า ----------
@@ -284,18 +272,12 @@ function clearRound() {
   shown.value = 0
   flash.value = false
   burst.value = false
-  toast.value = ''
-  added.value = false
 }
 function again() {
   sound.tap()
   clearRound()
   begin()
 }
-// เริ่มใหม่จากแถบกรอกเลข
-watch(phase, (p) => {
-  if (p === 'ready') clearRound()
-})
 
 onMounted(() => {
   raf = requestAnimationFrame(loop)
@@ -320,7 +302,7 @@ onBeforeUnmount(() => {
       <div class="rays" :style="phase === 'shake' ? { opacity: energy / 160 } : {}" />
       <div class="glow" :style="phase === 'shake' ? { opacity: energy / 110 } : {}" />
 
-      <img class="title" :src="titleUrl" alt="เขย่าเซียมซี" draggable="false">
+      <img class="title" :src="titleUrl" alt="ສັ່ນສ່ຽງຊີ" draggable="false">
 
       <!-- กระบอก: ชั้นหลัง → ไม้ → ชั้นหน้า -->
       <div v-show="phase === 'ready' || phase === 'shake' || phase === 'climax'" class="tube-box">
@@ -341,7 +323,7 @@ onBeforeUnmount(() => {
             :style="{ ...stickBox(s), transform: stickMove[i] }"
           >
           <div class="mouth-shadow" :style="mouthShadow" />
-          <img class="layer front" :src="tubeFrontUrl" alt="กระบอกเซียมซี" draggable="false">
+          <img class="layer front" :src="tubeFrontUrl" alt="ກະບອກສ່ຽງຊີ" draggable="false">
         </div>
       </div>
 
@@ -366,19 +348,16 @@ onBeforeUnmount(() => {
       <div v-if="flash" class="flash" />
 
       <div v-if="phase === 'done'" class="pill" @click="again">
-        <span>แตะเพื่อเขย่าใหม่</span>
+        <span>ແຕະເພື່ອສັ່ນໃໝ່</span>
       </div>
 
       <button
-        v-if="phase === 'ready' || (phase === 'done' && embedded && !added)"
+        v-if="phase === 'ready'"
         class="main-btn"
-        :class="{ start: phase === 'ready' }"
         @click="onMainButton"
       >
-        {{ phase === 'ready' ? 'เริ่มเขย่า' : 'เพิ่มเลขเข้าโพย' }}
+        ເລີ່ມສັ່ນ
       </button>
-
-      <Transition name="fade"><div v-if="toast" class="toast">{{ toast }}</div></Transition>
     </div>
   </div>
 </template>
@@ -413,7 +392,7 @@ img { -webkit-user-drag: none; }
   aspect-ratio: 1449 / 2576;
   container-type: inline-size;
   overflow: hidden;
-  font-family: 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+  font-family: 'Kanit', 'Noto Sans Lao', system-ui, sans-serif;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
 }
 .stage.climax { animation: quake 0.09s linear infinite; }
@@ -656,13 +635,12 @@ img { -webkit-user-drag: none; }
   border-radius: 99px;
   background: none;
   color: #231509;
-  font: 400 clamp(14px, 4.6cqw, 18px) var(--font-body);
+  font: 700 clamp(14px, 4.6cqw, 18px) var(--font-body);
   white-space: nowrap;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.main-btn.start { font-weight: 700; }
 .main-btn::before, .main-btn::after {
   content: '';
   position: absolute;
@@ -682,22 +660,6 @@ img { -webkit-user-drag: none; }
 }
 @keyframes btn-pulse { to { transform: scale(1.28, 1.79); opacity: 0; } }
 .main-btn:active { transform: scale(0.97); }
-
-.toast {
-  position: absolute;
-  left: 50%;
-  top: 64%;
-  transform: translateX(-50%);
-  padding: 1.6cqw 4cqw;
-  border-radius: 99px;
-  background: rgba(30, 15, 5, 0.85);
-  border: 0.3cqw solid #e0b04a;
-  color: #ffe9a8;
-  font-size: 3.8cqw;
-  white-space: nowrap;
-}
-.fade-enter-active, .fade-leave-active { transition: opacity 0.25s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .stage.climax, .rays, .glow, .tube-wrap, .digits span, .main-btn::before { animation: none !important; }
 }

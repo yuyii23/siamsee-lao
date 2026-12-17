@@ -113,12 +113,5 @@ export function useSound() {
       bell(ctx, 523.25, ctx.currentTime, 0.14)
       bell(ctx, 783.99, ctx.currentTime + 0.22, 0.12)
     },
-    /** เพิ่มเลขเข้าโพย */
-    coin() {
-      const ctx = audio()
-      if (!ctx) return
-      bell(ctx, 987.77, ctx.currentTime, 0.1, 0.25)
-      bell(ctx, 1318.51, ctx.currentTime + 0.09, 0.1, 0.4)
-    },
   }
 }
